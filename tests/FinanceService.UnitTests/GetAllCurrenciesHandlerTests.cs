@@ -26,9 +26,13 @@ public class GetAllCurrenciesHandlerTests
             new() { Id = 2, CharCode = "EUR", Name = "Euro", Rate = 100.2m, Nominal = 1 }
         };
 
-        _currencyRepoMock.Setup(r => r.GetAllAsync()).ReturnsAsync(currencies);
+        _currencyRepoMock
+            .Setup(r => r.GetAllAsync())
+            .ReturnsAsync(currencies);
 
-        var result = await _handler.Handle(new GetAllCurrenciesQuery(), CancellationToken.None);
+        var result = await _handler.Handle(
+            new GetAllCurrenciesQuery(),
+            CancellationToken.None);
 
         result.Should().HaveCount(2);
         result[0].CharCode.Should().Be("USD");
@@ -38,9 +42,13 @@ public class GetAllCurrenciesHandlerTests
     [Fact]
     public async Task Handle_EmptyTable_ReturnsEmptyList()
     {
-        _currencyRepoMock.Setup(r => r.GetAllAsync()).ReturnsAsync(new List<Currency>());
+        _currencyRepoMock
+            .Setup(r => r.GetAllAsync())
+            .ReturnsAsync(new List<Currency>());
 
-        var result = await _handler.Handle(new GetAllCurrenciesQuery(), CancellationToken.None);
+        var result = await _handler.Handle(
+            new GetAllCurrenciesQuery(),
+            CancellationToken.None);
 
         result.Should().BeEmpty();
     }
@@ -53,9 +61,13 @@ public class GetAllCurrenciesHandlerTests
             new() { Id = 5, CharCode = "JPY", Name = "Japanese Yen", Rate = 62.15m, Nominal = 100 }
         };
 
-        _currencyRepoMock.Setup(r => r.GetAllAsync()).ReturnsAsync(currencies);
+        _currencyRepoMock
+            .Setup(r => r.GetAllAsync())
+            .ReturnsAsync(currencies);
 
-        var result = await _handler.Handle(new GetAllCurrenciesQuery(), CancellationToken.None);
+        var result = await _handler.Handle(
+            new GetAllCurrenciesQuery(),
+            CancellationToken.None);
 
         result.Should().ContainSingle();
         var dto = result[0];

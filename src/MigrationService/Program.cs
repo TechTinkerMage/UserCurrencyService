@@ -31,7 +31,8 @@ var serviceProvider = new ServiceCollection()
         .AddPostgres()
         .WithGlobalConnectionString(connectionString)
         .ScanIn(typeof(Program).Assembly).For.Migrations())
-    .AddLogging(lb => lb.AddFluentMigratorConsole())
+    .AddLogging(lb => lb
+        .AddFluentMigratorConsole())
     .BuildServiceProvider(false);
 
 using var scope = serviceProvider.CreateScope();

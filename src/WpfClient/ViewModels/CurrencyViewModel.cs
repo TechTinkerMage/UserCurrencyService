@@ -48,15 +48,17 @@ public partial class CurrencyViewModel : ObservableObject
             var currencies = await _apiService.GetAllCurrenciesAsync();
             var favoriteIds = await _apiService.GetFavoritesAsync();
 
-            _allCurrencies = currencies.Select(c => new CurrencyDisplayModel
-            {
-                Id = c.Id,
-                CharCode = c.CharCode,
-                Name = c.Name,
-                Rate = c.Rate,
-                Nominal = c.Nominal,
-                IsFavorite = favoriteIds.Contains(c.Id)
-            }).ToList();
+            _allCurrencies = currencies
+                .Select(c => new CurrencyDisplayModel
+                {
+                    Id = c.Id,
+                    CharCode = c.CharCode,
+                    Name = c.Name,
+                    Rate = c.Rate,
+                    Nominal = c.Nominal,
+                    IsFavorite = favoriteIds.Contains(c.Id)
+                })
+                .ToList();
 
             ApplyFilter();
             StatusMessage = $"Loaded {_allCurrencies.Count} currencies";

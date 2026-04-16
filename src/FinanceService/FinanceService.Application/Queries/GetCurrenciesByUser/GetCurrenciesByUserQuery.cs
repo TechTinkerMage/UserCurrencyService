@@ -11,19 +11,31 @@ public class GetCurrenciesByUserHandler : IRequestHandler<GetCurrenciesByUserQue
     private readonly ICurrencyRepository _currencyRepository;
     private readonly IUserFavoriteRepository _userFavoriteRepository;
 
-    public GetCurrenciesByUserHandler(ICurrencyRepository currencyRepository, IUserFavoriteRepository userFavoriteRepository)
+    public GetCurrenciesByUserHandler(
+        ICurrencyRepository currencyRepository,
+        IUserFavoriteRepository userFavoriteRepository)
     {
         _currencyRepository = currencyRepository;
         _userFavoriteRepository = userFavoriteRepository;
     }
 
-    public async Task<List<CurrencyDto>> Handle(GetCurrenciesByUserQuery request, CancellationToken cancellationToken)
+    public async Task<List<CurrencyDto>> Handle(
+        GetCurrenciesByUserQuery request,
+        CancellationToken cancellationToken)
     {
-        var favoriteIds = await _userFavoriteRepository.GetFavoriteCurrencyIdsAsync(request.UserId);
+        var favoriteIds = await _userFavoriteRepository
+            .GetFavoriteCurrencyIdsAsync(request.UserId);
         if (favoriteIds.Count == 0)
             return new List<CurrencyDto>();
 
         var currencies = await _currencyRepository.GetByIdsAsync(favoriteIds);
-        return currencies.Select(c => new CurrencyDto(c.Id, c.CharCode, c.Name, c.Rate, c.Nominal)).ToList();
+        return currencies
+            .Select(c => new CurrencyDto(
+                Id: c.Id,
+                CharCode: c.CharCode,
+                Name: c.Name,
+                Rate: c.Rate,
+                Nominal: c.Nominal))
+            .ToList();
     }
 }

@@ -15,9 +15,13 @@ public class GetFavoritesHandler : IRequestHandler<GetFavoritesQuery, List<int>>
         _userRepository = userRepository;
     }
 
-    public async Task<List<int>> Handle(GetFavoritesQuery request, CancellationToken cancellationToken)
+    public async Task<List<int>> Handle(
+        GetFavoritesQuery request,
+        CancellationToken cancellationToken)
     {
         var favorites = await _userRepository.GetFavoritesAsync(request.UserId);
-        return favorites.Select(f => f.CurrencyId).ToList();
+        return favorites
+            .Select(f => f.CurrencyId)
+            .ToList();
     }
 }

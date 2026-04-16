@@ -11,7 +11,9 @@ namespace UserService.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddUserInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddUserInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         services.AddDbContext<UserDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));

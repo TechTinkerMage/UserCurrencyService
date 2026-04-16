@@ -4,7 +4,7 @@
              xmlns:converters="clr-namespace:WpfClient.Converters">
     <UserControl.Resources>
         <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
-        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <converters:StringNotEmptyToVisibilityConverter x:Key="StringToVis"/>
     </UserControl.Resources>
 
     <Grid Background="{StaticResource BackgroundBrush}">
@@ -50,7 +50,7 @@
                            Foreground="{StaticResource ErrorBrush}"
                            FontSize="12" Margin="0,0,0,16"
                            TextWrapping="Wrap"
-                           Visibility="{Binding ErrorMessage.Length, Converter={StaticResource BoolToVis}}"/>
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVis}}"/>
 
                 <Button Content="Register" Style="{StaticResource PrimaryButton}"
                         Command="{Binding RegisterCommand}"

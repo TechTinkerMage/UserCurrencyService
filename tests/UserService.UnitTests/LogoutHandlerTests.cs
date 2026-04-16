@@ -21,24 +21,36 @@ public class LogoutHandlerTests
     public async Task Handle_ValidCommand_RevokesToken()
     {
         var expiresAt = DateTime.UtcNow.AddHours(1);
-        var command = new LogoutCommand("jti_123", expiresAt);
+        var command = new LogoutCommand(
+            Jti: "jti_123",
+            ExpiresAt: expiresAt);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
         result.Should().Be(Unit.Value);
-        _revokedTokenRepoMock.Verify(r => r.AddAsync("jti_123", expiresAt), Times.Once);
+        _revokedTokenRepoMock.Verify(
+            r => r.AddAsync("jti_123", expiresAt),
+            Times.Once);
     }
 
     [Fact]
     public async Task Handle_MultipleCalls_RevokesEachToken()
     {
-        var command1 = new LogoutCommand("jti_1", DateTime.UtcNow.AddHours(1));
-        var command2 = new LogoutCommand("jti_2", DateTime.UtcNow.AddHours(2));
+        var command1 = new LogoutCommand(
+            Jti: "jti_1",
+            ExpiresAt: DateTime.UtcNow.AddHours(1));
+        var command2 = new LogoutCommand(
+            Jti: "jti_2",
+            ExpiresAt: DateTime.UtcNow.AddHours(2));
 
         await _handler.Handle(command1, CancellationToken.None);
         await _handler.Handle(command2, CancellationToken.None);
 
-        _revokedTokenRepoMock.Verify(r => r.AddAsync("jti_1", It.IsAny<DateTime>()), Times.Once);
-        _revokedTokenRepoMock.Verify(r => r.AddAsync("jti_2", It.IsAny<DateTime>()), Times.Once);
+        _revokedTokenRepoMock.Verify(
+            r => r.AddAsync("jti_1", It.IsAny<DateTime>()),
+            Times.Once);
+        _revokedTokenRepoMock.Verify(
+            r => r.AddAsync("jti_2", It.IsAny<DateTime>()),
+            Times.Once);
     }
 }

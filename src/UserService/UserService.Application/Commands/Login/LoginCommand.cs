@@ -5,7 +5,9 @@ using UserService.Domain.Interfaces;
 
 namespace UserService.Application.Commands.Login;
 
-public record LoginCommand(string Name, string Password) : IRequest<AuthResultDto>;
+public record LoginCommand(
+    string Name,
+    string Password) : IRequest<AuthResultDto>;
 
 public class LoginHandler : IRequestHandler<LoginCommand, AuthResultDto>
 {
@@ -13,14 +15,19 @@ public class LoginHandler : IRequestHandler<LoginCommand, AuthResultDto>
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenService _tokenService;
 
-    public LoginHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenService tokenService)
+    public LoginHandler(
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        ITokenService tokenService)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
         _tokenService = tokenService;
     }
 
-    public async Task<AuthResultDto> Handle(LoginCommand request, CancellationToken cancellationToken)
+    public async Task<AuthResultDto> Handle(
+        LoginCommand request,
+        CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByNameAsync(request.Name);
         if (user == null)
@@ -31,6 +38,9 @@ public class LoginHandler : IRequestHandler<LoginCommand, AuthResultDto>
 
         var (token, _, _) = _tokenService.GenerateToken(user.Id, user.Name);
 
-        return new AuthResultDto(token, user.Id, user.Name);
+        return new AuthResultDto(
+            Token: token,
+            UserId: user.Id,
+            UserName: user.Name);
     }
 }

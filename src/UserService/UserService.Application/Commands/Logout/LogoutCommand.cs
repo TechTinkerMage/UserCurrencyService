@@ -3,7 +3,9 @@ using UserService.Domain.Interfaces;
 
 namespace UserService.Application.Commands.Logout;
 
-public record LogoutCommand(string Jti, DateTime ExpiresAt) : IRequest<Unit>;
+public record LogoutCommand(
+    string Jti,
+    DateTime ExpiresAt) : IRequest<Unit>;
 
 public class LogoutHandler : IRequestHandler<LogoutCommand, Unit>
 {

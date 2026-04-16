@@ -46,7 +46,4 @@
         </ContentControl>
     </Grid>
 
-    <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-    </Window.Resources>
 </Window>

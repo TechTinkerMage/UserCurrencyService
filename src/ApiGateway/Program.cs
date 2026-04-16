@@ -8,7 +8,13 @@ var builder = WebApplication.CreateBuilder(args);
 var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()
                   ?? new JwtSettings();
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+if (string.IsNullOrWhiteSpace(jwtSettings.Secret))
+    throw new InvalidOperationException(
+        "JwtSettings:Secret is not configured. " +
+        "Set the JWT_SECRET environment variable.");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
@@ -20,17 +26,22 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = jwtSettings.Issuer,
             ValidAudience = jwtSettings.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret))
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtSettings.Secret))
         };
     });
 
 builder.Services.AddAuthorization();
-builder.Services.AddReverseProxy()
+builder.Services
+    .AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
 builder.Services.AddCors(options =>
 {
-    options.AddDefaultPolicy(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+    options.AddDefaultPolicy(policy => policy
+        .AllowAnyOrigin()
+        .AllowAnyMethod()
+        .AllowAnyHeader());
 });
 
 var app = builder.Build();
@@ -73,8 +84,12 @@ app.Map("/swagger/finance-service/v1/swagger.json", async context =>
 
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/swagger/user-service/v1/swagger.json", "User Service API");
-    options.SwaggerEndpoint("/swagger/finance-service/v1/swagger.json", "Finance Service API");
+    options.SwaggerEndpoint(
+        "/swagger/user-service/v1/swagger.json",
+        "User Service API");
+    options.SwaggerEndpoint(
+        "/swagger/finance-service/v1/swagger.json",
+        "Finance Service API");
     options.RoutePrefix = "swagger";
 });
 

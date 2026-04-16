@@ -3,7 +3,9 @@ using UserService.Domain.Interfaces;
 
 namespace UserService.Application.Commands.AddFavorite;
 
-public record AddFavoriteCommand(int UserId, int CurrencyId) : IRequest<Unit>;
+public record AddFavoriteCommand(
+    int UserId,
+    int CurrencyId) : IRequest<Unit>;
 
 public class AddFavoriteHandler : IRequestHandler<AddFavoriteCommand, Unit>
 {

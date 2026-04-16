@@ -40,7 +40,9 @@ public class FavoritesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult> AddFavorite(int currencyId)
     {
-        await _mediator.Send(new AddFavoriteCommand(GetUserId(), currencyId));
+        await _mediator.Send(new AddFavoriteCommand(
+            UserId: GetUserId(),
+            CurrencyId: currencyId));
         return Ok(new { message = "Favorite added" });
     }
 
@@ -48,7 +50,9 @@ public class FavoritesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult> RemoveFavorite(int currencyId)
     {
-        await _mediator.Send(new RemoveFavoriteCommand(GetUserId(), currencyId));
+        await _mediator.Send(new RemoveFavoriteCommand(
+            UserId: GetUserId(),
+            CurrencyId: currencyId));
         return Ok(new { message = "Favorite removed" });
     }
 }

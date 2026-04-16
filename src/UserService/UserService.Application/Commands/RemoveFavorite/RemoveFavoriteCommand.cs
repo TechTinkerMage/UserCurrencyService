@@ -3,7 +3,9 @@ using UserService.Domain.Interfaces;
 
 namespace UserService.Application.Commands.RemoveFavorite;
 
-public record RemoveFavoriteCommand(int UserId, int CurrencyId) : IRequest<Unit>;
+public record RemoveFavoriteCommand(
+    int UserId,
+    int CurrencyId) : IRequest<Unit>;
 
 public class RemoveFavoriteHandler : IRequestHandler<RemoveFavoriteCommand, Unit>
 {

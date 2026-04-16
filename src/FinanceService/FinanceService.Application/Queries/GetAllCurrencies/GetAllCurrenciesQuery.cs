@@ -15,9 +15,18 @@ public class GetAllCurrenciesHandler : IRequestHandler<GetAllCurrenciesQuery, Li
         _currencyRepository = currencyRepository;
     }
 
-    public async Task<List<CurrencyDto>> Handle(GetAllCurrenciesQuery request, CancellationToken cancellationToken)
+    public async Task<List<CurrencyDto>> Handle(
+        GetAllCurrenciesQuery request,
+        CancellationToken cancellationToken)
     {
         var currencies = await _currencyRepository.GetAllAsync();
-        return currencies.Select(c => new CurrencyDto(c.Id, c.CharCode, c.Name, c.Rate, c.Nominal)).ToList();
+        return currencies
+            .Select(c => new CurrencyDto(
+                Id: c.Id,
+                CharCode: c.CharCode,
+                Name: c.Name,
+                Rate: c.Rate,
+                Nominal: c.Nominal))
+            .ToList();
     }
 }

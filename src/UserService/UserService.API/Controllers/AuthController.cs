@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Shared;
 using UserService.Application.Commands.Login;
 using UserService.Application.Commands.Logout;
 using UserService.Application.Commands.Register;
@@ -14,10 +15,12 @@ namespace UserService.API.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IMediator _mediator;
+    private readonly JwtSettings _jwtSettings;
 
-    public AuthController(IMediator mediator)
+    public AuthController(IMediator mediator, JwtSettings jwtSettings)
     {
         _mediator = mediator;
+        _jwtSettings = jwtSettings;
     }
 
     [HttpPost("register")]
@@ -67,9 +70,11 @@ public class AuthController : ControllerBase
 
         var expiresAt = expClaim != null
             ? DateTimeOffset.FromUnixTimeSeconds(long.Parse(expClaim)).UtcDateTime
-            : DateTime.UtcNow.AddHours(1);
+            : DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes);
 
-        await _mediator.Send(new LogoutCommand(jti, expiresAt));
+        await _mediator.Send(new LogoutCommand(
+            Jti: jti,
+            ExpiresAt: expiresAt));
         return Ok(new { message = "Logged out successfully" });
     }
 }

@@ -1,80 +1,66 @@
 using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
+using System.Text.Json;
+using Refit;
+using WpfClient.Api;
 using WpfClient.Models;
 
 namespace WpfClient.Services;
 
 public class ApiService
 {
-    private readonly HttpClient _httpClient;
-    private string? _token;
+    private readonly IApiClient _api;
+    private readonly TokenStore _tokenStore;
 
-    public string? Token => _token;
+    public string? Token => _tokenStore.Token;
 
     public ApiService()
     {
-        _httpClient = new HttpClient
+        _tokenStore = new TokenStore();
+
+        var httpClient = new HttpClient(new AuthHeaderHandler(_tokenStore))
         {
             BaseAddress = new Uri("http://localhost:5000")
         };
+
+        _api = RestService.For<IApiClient>(
+            httpClient,
+            new RefitSettings
+            {
+                ContentSerializer = new SystemTextJsonContentSerializer(
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true,
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    })
+            });
     }
 
-    public void SetToken(string? token)
-    {
-        _token = token;
-        _httpClient.DefaultRequestHeaders.Authorization = token != null
-            ? new AuthenticationHeaderValue("Bearer", token)
-            : null;
-    }
+    public void SetToken(string? token) => _tokenStore.Token = token;
 
-    public async Task<AuthResult> RegisterAsync(string name, string password)
-    {
-        var response = await _httpClient.PostAsJsonAsync("/api/auth/register", new { name, password });
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<AuthResult>())!;
-    }
+    public Task<AuthResult> RegisterAsync(string name, string password)
+        => _api.RegisterAsync(new AuthRequest(name, password));
 
-    public async Task<AuthResult> LoginAsync(string name, string password)
-    {
-        var response = await _httpClient.PostAsJsonAsync("/api/auth/login", new { name, password });
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<AuthResult>())!;
-    }
+    public Task<AuthResult> LoginAsync(string name, string password)
+        => _api.LoginAsync(new AuthRequest(name, password));
 
     public async Task LogoutAsync()
     {
-        await _httpClient.PostAsync("/api/auth/logout", null);
+        try { await _api.LogoutAsync(); } catch { }
         SetToken(null);
     }
 
-    public async Task<List<CurrencyModel>> GetAllCurrenciesAsync()
-    {
-        return await _httpClient.GetFromJsonAsync<List<CurrencyModel>>("/api/currencies")
-               ?? new List<CurrencyModel>();
-    }
+    public Task<List<CurrencyModel>> GetAllCurrenciesAsync()
+        => _api.GetAllCurrenciesAsync();
 
-    public async Task<List<CurrencyModel>> GetMyCurrenciesAsync()
-    {
-        return await _httpClient.GetFromJsonAsync<List<CurrencyModel>>("/api/currencies/my")
-               ?? new List<CurrencyModel>();
-    }
+    public Task<List<CurrencyModel>> GetMyCurrenciesAsync()
+        => _api.GetMyCurrenciesAsync();
 
-    public async Task<List<int>> GetFavoritesAsync()
-    {
-        return await _httpClient.GetFromJsonAsync<List<int>>("/api/favorites")
-               ?? new List<int>();
-    }
+    public Task<List<int>> GetFavoritesAsync()
+        => _api.GetFavoritesAsync();
 
-    public async Task AddFavoriteAsync(int currencyId)
-    {
-        var response = await _httpClient.PostAsync($"/api/favorites/{currencyId}", null);
-        response.EnsureSuccessStatusCode();
-    }
+    public Task AddFavoriteAsync(int currencyId)
+        => _api.AddFavoriteAsync(currencyId);
 
-    public async Task RemoveFavoriteAsync(int currencyId)
-    {
-        var response = await _httpClient.DeleteAsync($"/api/favorites/{currencyId}");
-        response.EnsureSuccessStatusCode();
-    }
+    public Task RemoveFavoriteAsync(int currencyId)
+        => _api.RemoveFavoriteAsync(currencyId);
 }
